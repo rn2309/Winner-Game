@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#123b2b">
+<title>Gold Winner Game</title>
+<style>
+:root{--green:#123b2b;--green2:#1d563d;--gold:#f5c84b;--cream:#fff8e7;--ink:#17251d;--muted:#718078;--line:#e6e9e4;--bg:#f4f6f2}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+.app{max-width:560px;margin:auto;padding:14px 14px 90px}.top{display:flex;align-items:center;justify-content:space-between;margin:4px 2px 12px}.brand{font-weight:900;letter-spacing:.08em;color:var(--green)}.tag{font-size:11px;background:#e6f2e9;color:#24613e;padding:6px 9px;border-radius:20px;font-weight:800}
+.hero{background:linear-gradient(135deg,#123b2b,#1b6544);color:white;border-radius:22px;padding:18px;box-shadow:0 8px 22px #123b2b22}.herohead{display:flex;justify-content:space-between;align-items:center;font-weight:800}.count{font-size:36px;font-weight:900;color:var(--gold);margin:8px 0 2px}.track{height:10px;background:#ffffff35;border-radius:20px;overflow:hidden}.fill{height:100%;width:0;background:linear-gradient(90deg,#f6bd37,#ffe89a);border-radius:20px}.sub{font-size:12px;color:#e1eee5;margin-top:8px}
+.tabs{display:flex;gap:8px;margin:14px 0}.tab{border:0;background:#e7ece7;color:#526157;padding:10px 14px;border-radius:13px;font-weight:800;flex:1}.tab.active{background:var(--green);color:white}
+.card{background:white;border:1px solid var(--line);border-radius:18px;padding:14px;margin:12px 0;box-shadow:0 3px 12px #17251d08}.card h2{font-size:16px;margin:0 0 12px}.row{display:flex;align-items:center;gap:8px}.between{justify-content:space-between}.muted{color:var(--muted);font-size:12px}.month{font-weight:800}.nav{border:1px solid var(--line);background:white;border-radius:10px;width:36px;height:34px;font-size:19px}
+.calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.dow{text-align:center;font-size:11px;color:var(--muted);padding:5px 0;font-weight:800}.day{border:0;background:#f0f3ef;border-radius:11px;min-height:48px;color:var(--ink);font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}.day small{font-size:9px;font-weight:600;color:#77847b}.day.done{background:#ffe8a1;color:#553c00}.day.selected{outline:2px solid var(--green);background:#e5f0e8}.day.done.selected{background:#ffe8a1}.day.empty{background:transparent}
+
+.hero-layout{display:grid;grid-template-columns:minmax(0,1fr) 105px;gap:8px;align-items:center}
+.hero-progress{min-width:0}
+.hero-ladder{height:112px;min-width:0;border-left:1px solid #ffffff35;padding-left:7px;display:flex;align-items:center;justify-content:center}
+.hero-ladder svg{height:108px;width:100%;display:block;overflow:visible}
+.hero-ladder .mini-label{font-size:8px;fill:#ffe99c;font-weight:800}
+.hero-ladder .mini-count{font-size:8px;fill:white}
+.hero-ladder .celebrate-burst{display:none}
+@media(max-width:420px){.hero-layout{grid-template-columns:minmax(0,1fr) 88px;gap:5px}.hero-ladder{height:100px;padding-left:5px}.hero-ladder svg{height:96px}.hero .count{font-size:30px}}
+.planner-grid{display:grid;grid-template-columns:minmax(0,1.18fr) minmax(0,.92fr);gap:9px;align-items:stretch}
+.planner-grid .card{margin:8px 0;padding:10px;min-width:0}
+.planner-grid h2{font-size:14px}
+.planner-grid .nav{width:29px;height:29px;border-radius:8px}
+.planner-grid .calendar{gap:3px}
+.planner-grid .day{min-height:38px;border-radius:8px;font-size:12px}
+.planner-grid .day small{font-size:8px}
+.planner-grid .dow{font-size:9px;padding:3px 0}
+.planner-grid .mission{padding:8px 6px;margin:6px 0;gap:6px;border-radius:10px}
+.planner-grid .mission input{width:18px;height:18px;flex:0 0 18px}
+.planner-grid .mission .name{font-size:11px;line-height:1.2;overflow-wrap:anywhere}
+.planner-grid .mission>span:last-child{font-size:11px}
+.planner-grid .tag{font-size:9px;padding:5px 6px;white-space:nowrap}
+.daily-summary{display:flex;flex-direction:column;gap:3px;margin-top:8px;font-size:12px}
+@media(max-width:420px){
+ .app{padding:9px 9px 84px}
+ .planner-grid{grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);gap:6px}
+ .planner-grid .card{padding:8px}
+ .planner-grid .day{min-height:34px}
+ .planner-grid .mission{padding:7px 4px;gap:4px}
+ .planner-grid .mission .name{font-size:10px}
+ .planner-grid .calendar-card .row{gap:3px}
+ .planner-grid .muted{font-size:9px}
+}
+
+.mission{display:flex;align-items:center;gap:10px;padding:11px 10px;border:1px solid var(--line);border-radius:13px;margin:8px 0}.mission input{width:21px;height:21px;accent-color:#187344}.mission .name{flex:1;font-weight:700}.iconbtn{border:0;background:#f1f4f0;border-radius:9px;padding:8px;font-size:14px}.danger{color:#b43d36}.addrow{display:flex;gap:8px;margin-top:10px}.addrow input,.editinput{min-width:0;flex:1;border:1px solid var(--line);border-radius:12px;padding:11px;font:inherit}.primary{border:0;background:var(--green);color:white;border-radius:12px;padding:11px 14px;font-weight:800}.secondary{border:1px solid var(--line);background:white;border-radius:12px;padding:9px 12px;font-weight:700}
+.ladderwrap{background:#123b2b;border-radius:16px;padding:10px;color:white}.ladderwrap svg{display:block;width:100%;height:auto;max-height:360px}.legend{display:flex;justify-content:space-between;font-size:11px;color:#dcebe0;margin-top:4px}
+.statgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{background:#f3f6f2;border-radius:12px;padding:10px}.stat b{display:block;font-size:20px}.stat span{font-size:10px;color:var(--muted)}
+.footer{position:fixed;bottom:0;left:0;right:0;background:#ffffffed;backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:10px max(14px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom));display:flex;justify-content:center}.footer button{max-width:530px;width:100%;border:0;background:var(--green);color:white;border-radius:13px;padding:13px;font-weight:800}
+.hidden{display:none!important}.notice{font-size:11px;color:var(--muted);line-height:1.45}.toast{position:fixed;top:16px;left:50%;transform:translateX(-50%);background:#17251d;color:white;padding:10px 14px;border-radius:20px;font-size:12px;opacity:0;transition:.2s;pointer-events:none}.toast.show{opacity:1}
+/* Gold medal ceremony */
+.ladderwrap{position:relative;overflow:hidden}
+.medal-award{transform-origin:130px 30px;animation:medalDrop .85s cubic-bezier(.2,.85,.25,1.25) both}
+.medal-award .medal-disc{animation:medalShine 1.2s ease-in-out .75s 2}
+.celebrate-burst{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.celebrate-burst i{position:absolute;left:50%;top:48%;width:7px;height:12px;border-radius:2px;background:var(--gold);opacity:0;animation:confettiPop 1.15s ease-out forwards}
+.celebrate-burst i:nth-child(3n){background:#fff1a8}
+.celebrate-burst i:nth-child(3n+1){background:#ff9933}
+.celebrate-burst i:nth-child(1){--dx:-115px;--dy:-78px;animation-delay:0s}
+.celebrate-burst i:nth-child(2){--dx:-82px;--dy:-110px;animation-delay:.04s}
+.celebrate-burst i:nth-child(3){--dx:-48px;--dy:-92px;animation-delay:.08s}
+.celebrate-burst i:nth-child(4){--dx:-15px;--dy:-120px;animation-delay:.02s}
+.celebrate-burst i:nth-child(5){--dx:24px;--dy:-105px;animation-delay:.06s}
+.celebrate-burst i:nth-child(6){--dx:58px;--dy:-90px;animation-delay:.1s}
+.celebrate-burst i:nth-child(7){--dx:95px;--dy:-112px;animation-delay:.03s}
+.celebrate-burst i:nth-child(8){--dx:125px;--dy:-70px;animation-delay:.07s}
+.celebrate-burst i:nth-child(9){--dx:-105px;--dy:-28px;animation-delay:.11s}
+.celebrate-burst i:nth-child(10){--dx:-65px;--dy:-42px;animation-delay:.05s}
+.celebrate-burst i:nth-child(11){--dx:68px;--dy:-38px;animation-delay:.09s}
+.celebrate-burst i:nth-child(12){--dx:108px;--dy:-24px;animation-delay:.12s}
+@keyframes medalDrop{0%{opacity:0;transform:translateY(-38px) rotate(-35deg) scale(.25)}65%{opacity:1;transform:translateY(7px) rotate(12deg) scale(1.18)}82%{transform:translateY(-3px) rotate(-7deg) scale(.96)}100%{opacity:1;transform:translateY(0) rotate(0) scale(1)}}
+@keyframes medalShine{0%,100%{filter:drop-shadow(0 0 1px #fff)}50%{filter:drop-shadow(0 0 9px #ffe36a)}}
+@keyframes confettiPop{0%{opacity:0;transform:translate(0,0) rotate(0) scale(.5)}12%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(300deg) scale(1)}}
+@media(prefers-reduced-motion:reduce){.medal-award,.medal-award .medal-disc,.celebrate-burst i{animation:none!important}}
+
+@media(min-width:520px){.app{padding-top:22px}.day{min-height:58px}}
+
+.authbar{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin:8px 0}
+.authbar .muted{flex:1;min-width:100px}
+.multiplayer{background:#fff;border:1px solid var(--line);border-radius:16px;padding:11px;margin:10px 0}
+.multiplayer h3{font-size:14px;margin:0 0 8px}
+.multiplayer input,.multiplayer select{min-width:0;border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;background:#fff;max-width:100%}
+.multiplayer .row{flex-wrap:wrap}
+.member-tools{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.member-tools>*{width:100%}
+.auth-overlay{position:fixed;inset:0;background:#0d241bd9;z-index:20;display:flex;align-items:center;justify-content:center;padding:18px}
+.auth-box{width:min(440px,100%);background:white;border-radius:22px;padding:22px;box-shadow:0 18px 60px #0004}
+.auth-box h2{margin:0 0 7px;color:var(--green)}
+.auth-box input{width:100%;padding:13px;border:1px solid var(--line);border-radius:12px;font:inherit;margin:8px 0}
+.auth-box .primary{width:100%;margin-top:7px}
+.auth-box .notice{margin-top:10px}
+.smallbtn{font-size:11px;padding:7px 9px}
+.readonly{opacity:.75}
+@media(max-width:380px){.member-tools{grid-template-columns:1fr}}
+
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top"><div class="brand">🇮🇳 GOLD WINNER GAME</div><div class="tag">ROAD TO 600</div></div>
+  <section class="hero">
+    <div class="hero-layout">
+      <div class="hero-progress">
+        <div class="herohead"><span>YOUR GOLD JOURNEY</span><span>🏅</span></div>
+        <div class="count"><span id="progress">0</span><span style="font-size:17px;color:white"> / 600</span></div>
+        <div class="track"><div class="fill" id="bar"></div></div>
+        <div class="sub" id="remaining">600 perfect days to the summit</div>
+      </div>
+      <div class="hero-ladder" id="ladderArt"></div>
+    </div>
+  </section>
+
+<section class="multiplayer" id="multiplayerPanel">
+  <div class="row between">
+    <h3>👥 FRIENDS CHALLENGE</h3>
+    <button class="secondary smallbtn" id="signOutBtn">Sign out</button>
+  </div>
+  <div class="muted" id="accountLabel">Connecting…</div>
+  <div id="challengeSetup">
+    <div class="member-tools" style="margin-top:8px">
+      <input id="challengeName" placeholder="Challenge name (e.g. Gold Winner)">
+      <input id="challengeDays" type="number" min="1" max="3650" value="90" placeholder="Days">
+    </div>
+    <div class="row" style="margin-top:7px">
+      <button class="primary" id="createChallengeBtn">Create challenge</button>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <input id="inviteCodeInput" placeholder="Enter invite code" style="flex:1">
+      <button class="secondary" id="joinChallengeBtn">Join</button>
+    </div>
+  </div>
+  <div id="challengeActive" class="hidden">
+    <div class="row between">
+      <b id="activeChallengeName"></b>
+      <span class="tag" id="activeChallengeDays"></span>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <input id="inviteCodeOutput" readonly style="flex:1">
+      <button class="secondary smallbtn" id="copyInviteBtn">Copy invite</button>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <select id="memberSelect" aria-label="View member"></select>
+      <button class="secondary smallbtn" id="refreshCloudBtn">Refresh</button>
+    </div>
+    <div class="muted" id="memberHint" style="margin-top:5px">Your progress is private to you for editing; challenge members can view it.</div>
+  </div>
+  <div class="notice" id="cloudStatus" style="margin-top:8px">Sign in to sync progress across devices.</div>
+</section>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="tracker">Tracker</button>
+    <button class="tab" data-tab="goals">Edit goals</button>
+  </div>
+  <section id="tracker" class="panel">
+    <div class="planner-grid">
+      <div class="card calendar-card">
+        <div class="row between" style="margin-bottom:9px"><h2 style="margin:0">Calendar</h2><div class="row"><button class="nav" id="prev">‹</button><button class="nav" id="next">›</button></div></div>
+        <div class="row between" style="margin-bottom:8px"><div class="month" id="monthLabel"></div><div class="muted">🥇</div></div>
+        <div class="calendar" id="calendar"></div>
+      </div>
+      <div class="card missions-card">
+        <div class="row between" style="align-items:flex-start;gap:4px"><h2 style="margin:0">Tasks</h2><span class="tag" id="dateLabel"></span></div>
+        <div id="missionList"></div>
+        <div class="daily-summary"><b id="dailyCount">0/0</b><span class="muted" id="dayStatus">Complete all</span></div>
+      </div>
+    </div>
+    <div class="statgrid">
+      <div class="stat"><b id="medals">0</b><span>MEDALS EARNED</span></div>
+      <div class="stat"><b id="perfect">0</b><span>PERFECT DAYS</span></div>
+      <div class="stat"><b id="streak">0</b><span>CURRENT STREAK</span></div>
+    </div>
+  </section>
+  <section id="goals" class="panel hidden">
+    <div class="card"><h2>Manage daily goals</h2><p class="muted">Rename, remove or add missions. Changes apply to future tracking. Existing completed-day medals stay earned.</p><div id="goalEditor"></div>
+      <div class="addrow"><input id="newGoal" placeholder="Add a new daily goal" maxlength="50"><button class="primary" id="addGoal">Add</button></div>
+    </div>
+    <div class="card"><h2>Data & backup</h2><p class="notice">Your tracker saves on this device in this browser. Export a backup occasionally so you can restore it if you change phones or clear browser data.</p><div class="row"><button class="secondary" id="export">Export backup</button><label class="secondary" style="cursor:pointer">Import backup<input id="import" type="file" accept="application/json" hidden></label></div><button class="secondary danger" id="reset" style="margin-top:12px">Reset all app data</button></div>
+  </section>
+</div>
+
+<div id="authOverlay" class="auth-overlay">
+  <div class="auth-box">
+    <div class="brand">🇮🇳 GOLD WINNER GAME</div>
+    <h2>Sign in to your journey</h2>
+    <p class="muted">Enter your email. We’ll send you a secure sign-in link.</p>
+    <input id="emailInput" type="email" placeholder="Your email address" autocomplete="email">
+    <button class="primary" id="sendMagicLink">Send magic link</button>
+    <p id="authMessage" class="notice">Use the same email whenever you return.</p>
+  </div>
+</div>
+
+<div class="footer"><button id="todayBtn">Go to today</button></div><div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL = 'https://brgjjcndqdhewbhmtpaj.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_Pnt6nVE860-8pWhsHRaWlA_pxEZgo5Y';
+const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const STORAGE='goldWinnerGame_v1';
+const defaultData={goals:[{id:1,name:'Pistol practice'},{id:2,name:'Workout'},{id:3,name:'Nutrition'}],records:{},dayWins:{},selected:null,month:null,nextId:4};
+let data, user=null, activeChallenge=null, currentMemberId=null, cloudGoals=[], cloudMembers=[], cloudMode=false;
+let celebrationActive=false;
+const today=new Date();today.setHours(0,0,0,0);
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const parse=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+function load(){try{data={...defaultData,...JSON.parse(localStorage.getItem(STORAGE)||'{}')};if(!Array.isArray(data.goals))data.goals=defaultData.goals;data.records=data.records||{};data.dayWins=data.dayWins||{};}catch(e){data=structuredClone(defaultData)}if(!data.selected)data.selected=iso(today);if(!data.month)data.month=iso(new Date(today.getFullYear(),today.getMonth(),1)).slice(0,7);save()}
+function save(){localStorage.setItem(STORAGE,JSON.stringify(data))}
+function isDone(date){return data.goals.length>0&&data.goals.every(g=>data.records[`${g.id}|${date}`]===true)}
+function completedDays(){return Object.keys(data.dayWins).filter(d=>data.dayWins[d]).length}
+function medals(){return Object.values(data.records).filter(Boolean).length}
+function toast(t){let el=document.getElementById('toast');el.textContent=t;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),1900)}
+function setStatus(t){document.getElementById('cloudStatus').textContent=t}
+function refresh(){const wins=completedDays();document.getElementById('progress').textContent=Math.min(activeChallenge?.duration_days||600,wins);const target=activeChallenge?.duration_days||600;document.querySelector('.hero .count span:nth-child(2)').textContent=' / '+target;document.querySelector('.top .tag').textContent='ROAD TO '+target;document.getElementById('bar').style.width=Math.min(100,wins/target*100)+'%';document.getElementById('remaining').textContent=`${Math.max(0,target-wins)} perfect days to the summit`;document.getElementById('medals').textContent=medals();document.getElementById('perfect').textContent=wins;document.getElementById('streak').textContent=streak();renderCalendar();renderMissions();renderGoals();renderLadder();applyReadOnly()}
+function streak(){let n=0,d=new Date(today);while(data.dayWins[iso(d)]){n++;d.setDate(d.getDate()-1)}return n}
+function rebuildWins(){data.dayWins={};for(const d of Object.keys(data.records).map(k=>k.split('|').slice(1).join('|'))){if(isDone(d))data.dayWins[d]=true}}
+function renderCalendar(){const [y,m]=data.month.split('-').map(Number);let first=new Date(y,m-1,1),offset=(first.getDay()+6)%7,total=new Date(y,m,0).getDate();document.getElementById('monthLabel').textContent=first.toLocaleDateString(undefined,{month:'long',year:'numeric'});let html=['M','T','W','T','F','S','S'].map(x=>`<div class="dow">${x}</div>`).join('');for(let i=0;i<offset;i++)html+='<div class="day empty"></div>';for(let day=1;day<=total;day++){let d=iso(new Date(y,m-1,day)),cls='day'+(d===data.selected?' selected':'')+(data.dayWins[d]?' done':'');html+=`<button class="${cls}" data-date="${d}">${day}<small>${data.dayWins[d]?'🥇':d===iso(today)?'TODAY':' '}</small></button>`}document.getElementById('calendar').innerHTML=html;document.querySelectorAll('[data-date]').forEach(b=>b.onclick=()=>{data.selected=b.dataset.date;save();refresh()})}
+function renderMissions(){document.getElementById('dateLabel').textContent=parse(data.selected).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'});let checked=data.goals.filter(g=>data.records[`${g.id}|${data.selected}`]).length;document.getElementById('dailyCount').textContent=`${checked}/${data.goals.length} complete`;document.getElementById('dayStatus').textContent=isDone(data.selected)?'🥇 GOLD DAY EARNED':'Finish all to earn a step';document.getElementById('missionList').innerHTML=data.goals.map(g=>`<label class="mission"><input type="checkbox" data-check="${g.id}" ${data.records[`${g.id}|${data.selected}`]?'checked':''}><span class="name">${escapeHtml(g.name)}</span>${data.records[`${g.id}|${data.selected}`]?'<span>🥇</span>':''}</label>`).join('')||'<p class="muted">Add a goal in Edit goals to start tracking.</p>';document.querySelectorAll('[data-check]').forEach(c=>c.onchange=async()=>{if(cloudMode&&currentMemberId!==user.id)return toast('You can only edit your own tasks');let wasDone=isDone(data.selected),id=c.dataset.check;data.records[`${id}|${data.selected}`]=c.checked;rebuildWins();let newlyDone=!wasDone&&isDone(data.selected);save();refresh();if(cloudMode)await syncCompletion(id,data.selected,c.checked);if(newlyDone){toast('🥇 GOLD DAY! Medal ceremony!');setTimeout(()=>{celebrationActive=false;renderLadder()},1500)}})}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function renderGoals(){document.getElementById('goalEditor').innerHTML=data.goals.map(g=>`<div class="mission"><input class="editinput" data-edit="${g.id}" value="${escapeHtml(g.name)}" maxlength="50"><button class="iconbtn" data-save="${g.id}" aria-label="Save">💾</button><button class="iconbtn danger" data-delete="${g.id}" aria-label="Delete">🗑</button></div>`).join('');document.querySelectorAll('[data-save]').forEach(b=>b.onclick=async()=>{if(cloudMode&&currentMemberId!==user.id)return toast('You can only edit your own goals');let id=b.dataset.save,inp=document.querySelector(`[data-edit="${CSS.escape(id)}"]`),v=inp.value.trim();if(!v)return toast('Enter a goal name');let goal=data.goals.find(g=>String(g.id)===String(id));goal.name=v;save();refresh();if(cloudMode){const {error}=await supabase.from('goals').update({name:v}).eq('id',id).eq('user_id',user.id);if(error)setStatus('Save error: '+error.message)}toast('Goal updated')});document.querySelectorAll('[data-delete]').forEach(b=>b.onclick=async()=>{if(cloudMode&&currentMemberId!==user.id)return toast('You can only edit your own goals');let id=b.dataset.delete;if(!confirm('Delete this goal? Its linked daily records will also be deleted.'))return;data.goals=data.goals.filter(g=>String(g.id)!==String(id));Object.keys(data.records).forEach(k=>{if(k.startsWith(id+'|'))delete data.records[k]});save();refresh();if(cloudMode){const {error}=await supabase.from('goals').delete().eq('id',id).eq('user_id',user.id);if(error)setStatus('Delete error: '+error.message)}toast('Goal deleted')})}
+function renderLadder(){const target=activeChallenge?.duration_days||600,climbed=Math.min(target,completedDays()),totalWeeks=Math.ceil(target/7),currentWeek=Math.min(totalWeeks,Math.floor(climbed/7)+1),top=8,bottom=92,y=bottom-(climbed/target)*(bottom-top);const rungs=Array.from({length:13},(_,i)=>{const yy=bottom-i*7;return `<line x1="30" y1="${yy}" x2="66" y2="${yy}" stroke="${i%2===0?'#ffe99c':'#c79e43'}" stroke-width="${i%2===0?1.8:1.1}"/>`}).join('');const girl=(x,yy,shirt)=>`<g transform="translate(${x} ${yy})"><circle cx="0" cy="-8" r="4.2" fill="#e9b990"/><path d="M-4 -9q0 -7 6 -5q4 2 3 6q-3 -3 -6 -2z" fill="#29201c"/><path d="M0 -3v12m0 -7-6 5m6-5 6-5m-6 12-5 7m5-7 5 7" stroke="#f0c59f" stroke-width="2.2" stroke-linecap="round" fill="none"/><path d="M-4 -3h8v10h-8z" fill="${shirt}"/></g>`;document.getElementById('ladderArt').innerHTML=`<svg viewBox="0 0 112 108" role="img" aria-label="Week ${currentWeek} of ${totalWeeks}, ${climbed} completed days"><path d="M30 ${bottom}V${top}M66 ${bottom}V${top}" stroke="#efc85a" stroke-width="3.5" stroke-linecap="round"/>${rungs}<path d="M25 ${top}h46" stroke="#fff0a8" stroke-width="1.6"/>${girl(48,12,'#f5c84b')}${girl(48,y,'#ff9933')}<text x="74" y="12" class="mini-label">WEEK</text><text x="74" y="23" class="mini-count">${currentWeek}/${totalWeeks}</text><text x="74" y="79" class="mini-label">CLIMB</text><text x="74" y="90" class="mini-count">${climbed}/${target}</text></svg>`}
+function applyReadOnly(){const readOnly=cloudMode&&currentMemberId!==user?.id;document.querySelectorAll('[data-check]').forEach(x=>x.disabled=readOnly);document.getElementById('newGoal').disabled=readOnly;document.getElementById('addGoal').disabled=readOnly;document.querySelectorAll('[data-edit],[data-save],[data-delete]').forEach(x=>x.disabled=readOnly);document.querySelector('.missions-card h2').textContent=readOnly?'Friend’s tasks':'Your tasks'}
+async function sendMagicLink(){const email=document.getElementById('emailInput').value.trim();if(!email)return document.getElementById('authMessage').textContent='Please enter your email.';document.getElementById('sendMagicLink').disabled=true;const {error}=await supabase.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin}});document.getElementById('sendMagicLink').disabled=false;document.getElementById('authMessage').textContent=error?error.message:'Magic link sent! Open your email on this device and tap the link.'}
+async function ensureProfile(){const name=user.email?.split('@')[0]||'Player';const {error}=await supabase.from('profiles').upsert({id:user.id,display_name:name},{onConflict:'id'});if(error)throw error}
+async function loadChallenges(){const {data:rows,error}=await supabase.from('challenge_members').select('challenge_id,challenges(id,name,duration_days,invite_code,created_by)').eq('user_id',user.id);if(error)throw error;const list=(rows||[]).map(r=>r.challenges).filter(Boolean);if(!list.length){activeChallenge=null;document.getElementById('challengeSetup').classList.remove('hidden');document.getElementById('challengeActive').classList.add('hidden');return}activeChallenge=list[0];document.getElementById('challengeSetup').classList.add('hidden');document.getElementById('challengeActive').classList.remove('hidden');document.getElementById('activeChallengeName').textContent=activeChallenge.name;document.getElementById('activeChallengeDays').textContent=activeChallenge.duration_days+' days';document.getElementById('inviteCodeOutput').value=activeChallenge.invite_code;await loadMembers()}
+async function loadMembers(){const {data:members,error}=await supabase.from('challenge_members').select('user_id,profiles(display_name)').eq('challenge_id',activeChallenge.id);if(error)throw error;cloudMembers=members||[];const sel=document.getElementById('memberSelect');sel.innerHTML=cloudMembers.map(m=>`<option value="${m.user_id}">${escapeHtml(m.profiles?.display_name||'Member')}${m.user_id===user.id?' (you)':''}</option>`).join('');if(!cloudMembers.some(m=>m.user_id===currentMemberId))currentMemberId=user.id;sel.value=currentMemberId;await loadMemberData()}
+async function loadMemberData(){if(!activeChallenge||!currentMemberId)return;setStatus('Loading shared progress…');const [{data:gs,error:ge},{data:cs,error:ce}]=await Promise.all([supabase.from('goals').select('*').eq('challenge_id',activeChallenge.id).eq('user_id',currentMemberId).order('sort_order'),supabase.from('daily_completions').select('*').eq('challenge_id',activeChallenge.id).eq('user_id',currentMemberId)]);if(ge||ce){setStatus('Could not load progress: '+(ge||ce).message);return}cloudGoals=gs||[];data.goals=cloudGoals.map(g=>({id:g.id,name:g.name}));data.records={};for(const c of cs||[])if(c.completed)data.records[`${c.goal_id}|${c.completion_date}`]=true;rebuildWins();cloudMode=true;save();refresh();setStatus(currentMemberId===user.id?'Synced. Your friends can view your calendar and tasks.':'Viewing a friend’s progress (read-only).')}
+async function syncCompletion(goalId,date,completed){const row={challenge_id:activeChallenge.id,user_id:user.id,goal_id:goalId,completion_date:date,completed};const {error}=await supabase.from('daily_completions').upsert(row,{onConflict:'goal_id,completion_date'});if(error)setStatus('Could not sync completion: '+error.message);else setStatus('Progress synced')}
+async function createChallenge(){const name=document.getElementById('challengeName').value.trim()||'Gold Winner Challenge',days=Math.max(1,Math.min(3650,Number(document.getElementById('challengeDays').value)||90));setStatus('Creating challenge…');const {data:ch,error}=await supabase.from('challenges').insert({name,duration_days:days,created_by:user.id}).select().single();if(error){setStatus('Could not create challenge: '+error.message);return}activeChallenge=ch;await migrateLocalData();await loadChallenges();toast('Challenge created! Invite your friends.')}
+async function migrateLocalData(){const local=JSON.parse(localStorage.getItem(STORAGE)||'{}');if(!Array.isArray(local.goals)||!local.goals.length)return;const {data:existing}=await supabase.from('goals').select('id').eq('challenge_id',activeChallenge.id).eq('user_id',user.id);if(existing?.length)return;const map={};for(let i=0;i<local.goals.length;i++){const g=local.goals[i];const {data:ng,error}=await supabase.from('goals').insert({challenge_id:activeChallenge.id,user_id:user.id,name:g.name,sort_order:i}).select().single();if(error){setStatus('Goal migration issue: '+error.message);return}map[g.id]=ng.id}for(const [key,val] of Object.entries(local.records||{})){if(!val)continue;const [oldId,date]=key.split('|');if(map[oldId])await supabase.from('daily_completions').upsert({challenge_id:activeChallenge.id,user_id:user.id,goal_id:map[oldId],completion_date:date,completed:true},{onConflict:'goal_id,completion_date'})}}
+async function joinChallenge(){const code=document.getElementById('inviteCodeInput').value.trim();if(!code)return toast('Enter invite code');setStatus('Joining challenge…');const {error}=await supabase.rpc('join_challenge',{code});if(error){setStatus('Could not join: '+error.message);return}await loadChallenges();toast('You joined the challenge!')}
+async function addGoal(){if(cloudMode&&currentMemberId!==user.id)return toast('You can only edit your own goals');let el=document.getElementById('newGoal'),name=el.value.trim();if(!name)return;el.value='';if(cloudMode){const {data:g,error}=await supabase.from('goals').insert({challenge_id:activeChallenge.id,user_id:user.id,name,sort_order:data.goals.length}).select().single();if(error)return setStatus('Could not add goal: '+error.message);data.goals.push({id:g.id,name:g.name})}else data.goals.push({id:data.nextId++,name});save();refresh();toast('Goal added')}
+async function boot(){load();const {data:{session}}=await supabase.auth.getSession();if(session){user=session.user;await signedIn()}else{document.getElementById('authOverlay').classList.remove('hidden')}supabase.auth.onAuthStateChange(async(_event,session)=>{if(session&&!user){user=session.user;setTimeout(()=>signedIn(),0)}else if(!session){user=null;document.getElementById('authOverlay').classList.remove('hidden')}})}
+async function signedIn(){document.getElementById('authOverlay').classList.add('hidden');document.getElementById('accountLabel').textContent='Signed in as '+user.email;try{await ensureProfile();await loadChallenges();if(!activeChallenge){cloudMode=false;currentMemberId=user.id;setStatus('Create a challenge or join with a friend’s invite code. Your existing device progress will be migrated when you create a challenge.');refresh()}}catch(e){setStatus('Setup needed: '+e.message)}}
+document.getElementById('sendMagicLink').onclick=sendMagicLink;
+document.getElementById('createChallengeBtn').onclick=createChallenge;
+document.getElementById('joinChallengeBtn').onclick=joinChallenge;
+document.getElementById('memberSelect').onchange=async e=>{currentMemberId=e.target.value;await loadMemberData()};
+document.getElementById('refreshCloudBtn').onclick=async()=>{await loadChallenges()};
+document.getElementById('copyInviteBtn').onclick=()=>{navigator.clipboard?.writeText(document.getElementById('inviteCodeOutput').value);toast('Invite code copied')};
+document.getElementById('signOutBtn').onclick=async()=>{await supabase.auth.signOut();location.reload()};
+document.getElementById('addGoal').onclick=addGoal;
+document.getElementById('prev').onclick=()=>{let [y,m]=data.month.split('-').map(Number),d=new Date(y,m-2,1);data.month=iso(d).slice(0,7);save();refresh()};
+document.getElementById('next').onclick=()=>{let [y,m]=data.month.split('-').map(Number),d=new Date(y,m,1);data.month=iso(d).slice(0,7);save();refresh()};
+document.getElementById('todayBtn').onclick=()=>{data.selected=iso(today);data.month=iso(today).slice(0,7);save();refresh();document.getElementById('tracker').scrollIntoView({behavior:'smooth'})};
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('hidden',x.id!==b.dataset.tab))});
+document.getElementById('export').onclick=()=>{let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='gold-winner-backup.json';a.click();URL.revokeObjectURL(a.href)};
+document.getElementById('import').onchange=async e=>{try{let x=JSON.parse(await e.target.files[0].text());if(!Array.isArray(x.goals)||!x.records)throw 0;data=x;save();refresh();toast('Backup restored locally. Create a challenge to upload it.')}catch(err){toast('Invalid backup file')}e.target.value=''};
+document.getElementById('reset').onclick=()=>{if(confirm('Reset local device data? Cloud data will not be deleted.')){localStorage.removeItem(STORAGE);data=structuredClone(defaultData);data.selected=iso(today);data.month=iso(today).slice(0,7);save();refresh();toast('Local tracker reset')}};
+boot();
+</script>
+
+</body></html>
